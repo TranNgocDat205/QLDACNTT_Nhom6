@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Chấm công</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="kiosk.css">
+</head>
+<body>
+  <main id="app">
+    <header class="top">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Chấm công</h1>
+          <p id="shiftLine" class="shift-line">Đang kết nối…</p>
+        </div>
+      </div>
+      <div class="clock">
+        <div id="time" class="time">--:--:--</div>
+        <div id="date" class="date"></div>
+      </div>
+    </header>
+
+    <section class="body">
+      <div class="qr-panel">
+        <div class="qr-card">
+          <canvas id="qr" aria-label="Mã QR chấm công"></canvas>
+          <div id="qrEmpty" class="qr-empty hidden">
+            <p id="qrEmptyTitle">Hiện chưa có ca chấm công</p>
+            <p id="qrEmptySub"></p>
+          </div>
+          <div id="qrStale" class="qr-empty hidden">
+            <p>Mất kết nối máy chủ</p>
+            <p>Mã QR tạm ẩn, đang thử lại…</p>
+          </div>
+        </div>
+        <div class="meter" aria-hidden="true"><div id="meterBar" class="meter-bar"></div></div>
+        <p id="qrHint" class="qr-hint">Mở ứng dụng, chọn <b>Chấm công</b> rồi quét mã này</p>
+      </div>
+
+      <div class="board-panel">
+        <div class="stats">
+          <div class="stat"><div id="statIn" class="stat-num">0</div><div class="stat-label">Đã vào ca</div></div>
+          <div class="stat"><div id="statOut" class="stat-num">0</div><div class="stat-label">Đã ra ca</div></div>
+          <div class="stat"><div id="statWait" class="stat-num">0</div><div class="stat-label">Chưa chấm công</div></div>
+        </div>
+        <h2>Vừa chấm công</h2>
+        <ul id="list" class="list"></ul>
+        <p id="listEmpty" class="list-empty">Chưa có ai chấm công hôm nay</p>
+        <p id="more" class="more"></p>
+      </div>
+    </section>
+
+    <div id="welcome" class="welcome hidden" role="status" aria-live="polite">
+      <div class="welcome-tick" aria-hidden="true">✓</div>
+      <div>
+        <div id="welcomeName" class="welcome-name"></div>
+        <div id="welcomeSub" class="welcome-sub"></div>
+      </div>
+    </div>
+
+    <div id="status" class="status hidden" role="status"></div>
+
+    <form id="pair" class="pair hidden" autocomplete="off">
+      <h2 id="pairTitle">Đăng nhập máy kiosk</h2>
+      <p id="pairHint">Nhập mã tài khoản và mật khẩu do quản lý cấp (lệnh <code>npm run kiosk-account</code> trên máy chủ). Mật khẩu chỉ dùng để đăng nhập, máy không lưu lại.</p>
+      <div id="loginFields" class="pair-fields">
+        <input id="pairCode" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Mã tài khoản, ví dụ KIOSK01">
+        <input id="pairPass" type="password" autocomplete="new-password" placeholder="Mật khẩu">
+      </div>
+      <div id="keyFields" class="pair-fields hidden">
+        <input id="pairKey" type="password" autocomplete="off" placeholder="kiosk_…">
+      </div>
+      <button type="submit" id="pairSubmit">Đăng nhập</button>
+      <p id="pairError" class="pair-error" role="alert"></p>
+      <button type="button" id="pairToggle" class="pair-link">Dùng khóa thiết bị thay cho tài khoản</button>
+    </form>
+  </main>
+  <script src="vendor/qrcode.js"></script>
+  <script src="kiosk.js"></script>
+</body>
+</html>

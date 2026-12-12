@@ -1,0 +1,19 @@
+# Dữ liệu và bí mật: KHÔNG bao giờ đưa lên GitHub (chứa mật khẩu đã băm của nhân viên)
+backend/data/
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.*
+!.env.example
+
+# Node
+node_modules/
+npm-debug.log*
+
+# IDE / hệ điều hành
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db

@@ -1,0 +1,13 @@
+{
+  "name": "attendance-database",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cơ sở dữ liệu SQLite của ứng dụng chấm công (mục C). Không có thư viện phụ thuộc.",
+  "scripts": {
+    "init": "node --disable-warning=ExperimentalWarning init-db.js",
+    "reset": "node --disable-warning=ExperimentalWarning init-db.js --force",
+    "empty": "node --disable-warning=ExperimentalWarning init-db.js --force --no-seed",
+    "show": "node --disable-warning=ExperimentalWarning show.js"
+  },
+  "engines": { "node": ">=22.5" }
+}

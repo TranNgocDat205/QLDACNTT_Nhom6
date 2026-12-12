@@ -1,0 +1,26 @@
+{
+  "name": "attendance-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "commonjs",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --env-file-if-exists=.env src/server.js",
+    "seed": "node --env-file-if-exists=.env src/scripts/seed.js",
+    "reset-password": "node --env-file-if-exists=.env src/scripts/reset-password.js",
+    "test": "node --test \"test/*.test.js\"",
+    "kiosk-account": "node --env-file-if-exists=.env src/scripts/kiosk-account.js",
+    "kiosk-key": "node --env-file-if-exists=.env src/scripts/kiosk-key.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "jsonwebtoken": "^9.0.3"
+  }
+}
