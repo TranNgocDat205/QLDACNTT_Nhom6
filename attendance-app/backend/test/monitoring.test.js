@@ -89,9 +89,10 @@ test('đăng xuất khi đã chấm công vào mà chưa chấm ra, kể cả sa
   assert.match(n.body, /đăng xuất lúc 13:30 ngày 07\/12\/2026/);
   assert.match(n.body, /chưa chấm công ra/);
 
-  // quản lý bổ sung giờ ra -> hết "trong giờ làm"
+  // đã có giờ ra (ví dụ quản lý bổ sung) -> hết "trong giờ làm". Ghi thẳng vào CSDL để test F không phụ thuộc
+  // chức năng sửa chấm công của module E.
   const att = (await s.api('GET', `/api/attendance?from=${D}&to=${D}`, { token: mgr })).body.attendance[0];
-  await s.api('PATCH', `/api/attendance/${att.id}`, { token: mgr, body: { check_out: '12:00', reason: 'Quên chấm công ra' } });
+  s.db.prepare('UPDATE attendance SET check_out_at = ? WHERE id = ?').run(new Date(localMs(D, '12:00')).toISOString(), att.id);
   assert.equal((await s.api('GET', '/api/auth/logout-check', { token: emp.token })).body.warn, false);
 });
 
