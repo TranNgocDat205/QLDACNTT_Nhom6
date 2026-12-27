@@ -6,6 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { openDb } = require('../core/db');
+const { writeAudit } = require('../modules/reports/audit.store');
 
 const dbPath = process.env.DB_PATH || path.join(__dirname, '..', '..', 'data', 'attendance.db');
 const code = (process.env.RESET_CODE || '').trim().toUpperCase();
@@ -15,7 +16,7 @@ if (!code) {
 }
 
 const db = openDb(dbPath);
-const user = db.prepare('SELECT id FROM users WHERE employee_code = ?').get(code);
+const user = db.prepare('SELECT id, full_name FROM users WHERE employee_code = ?').get(code);
 if (!user) {
   console.error(`Không tìm thấy tài khoản ${code}.`);
   process.exit(1);
@@ -33,6 +34,16 @@ if (password.length < 6) {
 db.prepare(
   'UPDATE users SET password_hash = ?, must_change_password = 1, token_version = token_version + 1, active = 1 WHERE id = ?',
 ).run(bcrypt.hashSync(password, 10), user.id);
+
+writeAudit(db, {
+  actorRole: 'cli',
+  actorCode: 'MAY-CHU',
+  action: 'cli.reset_password',
+  targetType: 'user',
+  targetId: user.id,
+  targetLabel: `${code} ${user.full_name}`,
+  subjectUserId: user.id,
+});
 
 console.log(`Đã đặt lại mật khẩu cho ${code}.`);
 if (!process.env.RESET_PASSWORD) console.log(`Mật khẩu tạm (chỉ hiện một lần): ${password}`);

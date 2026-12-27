@@ -14,6 +14,7 @@ Nguồn: `backend/src/core/db.js`. Số tiền là số nguyên VND. Ngày là `
 | `attendance_audit` | Nhật ký quản lý sửa hoặc bổ sung chấm công | `attendance_id`, `action` (`create`/`update`), `old_check_in_at`, `old_check_out_at`, `new_check_in_at`, `new_check_out_at`, `reason`, `edited_by`, `edited_at` |
 | `logout_events` | Mỗi lần nhân viên bấm đăng xuất (module F) | `user_id`, `at`, `work_date`, `during_work` (1 = đang trong giờ làm), `reason` (`open_attendance`/`during_shift`), `shift_id`, `attendance_id` |
 | `notifications` | Thông báo trong app, mỗi người nhận một dòng | `recipient_id`, `type` (vd. `logout_during_work`), `title`, `body`, `subject_user_id`, `created_at`, `read_at` |
+| `audit_log` | Nhật ký thao tác của module G, chỉ thêm, không sửa, không xóa qua API | `at`, `actor_id`, `actor_code` (với đăng nhập thất bại là mã đã gõ), `actor_role` (`manager`/`employee`/`kiosk`/`cli`), `action` (vd. `employee.reset_password`), `target_type`, `target_id`, `target_label`, `subject_user_id` (nhân viên bị tác động), `status`, `success`, `error_code`, `details` (JSON đã bỏ mật khẩu, token, khóa, vị trí GPS), `ip` |
 | `salary_audit` | Nhật ký mỗi lần quản lý sửa lương | `user_id`, `work_date`, `old_amount`, `new_amount`, `note`, `edited_by`, `edited_at` |
 
 ## Sơ đồ quan hệ
@@ -34,6 +35,7 @@ erDiagram
   users ||--o{ attendance_audit : "người sửa (edited_by)"
   users ||--o{ logout_events : "đăng xuất"
   users ||--o{ notifications : "nhận (recipient_id)"
+  users ||--o{ audit_log : "thao tác (actor_id)"
   users { int id PK
     text employee_code UK
     text full_name
@@ -111,6 +113,21 @@ erDiagram
     int subject_user_id FK
     text created_at
     text read_at }
+  audit_log { int id PK
+    text at
+    int actor_id FK
+    text actor_code
+    text actor_role
+    text action
+    text target_type
+    int target_id
+    text target_label
+    int subject_user_id FK
+    int status
+    int success
+    text error_code
+    text details
+    text ip }
 ```
 
 ## Quan hệ dạng chữ
@@ -123,6 +140,7 @@ users 1─n salary_audit      (edited_by cũng trỏ tới users)
 attendance 1─n attendance_audit   (edited_by trỏ tới users)
 users 1─n logout_events
 users 1─n notifications     (recipient_id; subject_user_id là nhân viên được nhắc tới)
+users 1─n audit_log         (actor_id; subject_user_id là nhân viên bị tác động)
 ```
 
 ## Ghi chú
@@ -131,4 +149,4 @@ users 1─n notifications     (recipient_id; subject_user_id là nhân viên đ�
 - Lương một ngày được tính lại mỗi khi nhân viên chấm công ra, bằng tổng thời gian nằm trong khung ca nhân với `hourly_rate`.
 - DB cũ có cột `daily_rate` được tự đổi tên thành `hourly_rate` và đặt về 0 khi mở (`migrateDailyToHourly`) để tránh tính sai tiền.
 - Quản lý sửa giờ chấm công thì `attendance` được cập nhật tại chỗ và giờ cũ nằm trong `attendance_audit`; không xóa dòng nhật ký nào.
-- Mục G (audit log thao tác tài khoản) chưa có bảng; người làm thêm bảng vào `db.js` rồi cập nhật file này.
+- `audit_log` lớn dần theo thời gian (mỗi lần quét chấm công là một dòng). Chưa có chính sách xóa bớt dữ liệu cũ; khi cần, nhóm thống nhất thời hạn lưu (vd. 2 năm) rồi mới làm.

@@ -16,7 +16,7 @@ flowchart TD
   P --> C
   C -- Không --> R{Vai trò}
   R -- Nhân viên --> E[Khung nhân viên: Lịch / Chấm công / Lương]
-  R -- Quản lý --> M[Khung quản lý: Nhân viên / Lịch / Mã QR / Kiosk / Lương, chuông thông báo]
+  R -- Quản lý --> M[Khung quản lý: Nhân viên / Lịch / Chấm công / Báo cáo / Lương, chuông thông báo]
 ```
 
 Cả hai khung dùng thanh điều hướng dưới (NavigationBar); góc phải thanh tiêu đề là menu tài khoản (Đổi mật khẩu, Đăng xuất); khung quản lý có thêm chuông thông báo bên trái menu. Mỗi lần chuyển tab, màn hình được dựng lại để dữ liệu luôn mới.
@@ -37,14 +37,16 @@ Cả hai khung dùng thanh điều hướng dưới (NavigationBar); góc phải
 | 10 | Thông tin đăng nhập vừa cấp | Quản lý | Tên đăng nhập, *Mật khẩu tạm* (chọn được để chép), nút *Sao chép*, *Đã ghi lại* | Không đóng được bằng chạm ra ngoài; nhắc rằng mật khẩu chỉ hiện một lần |
 | 11 | Lịch làm việc (QL) | Quản lý | Chọn ngày bằng mũi tên, nút đồng hồ *Giờ các ca*, danh sách theo ca kèm tình trạng chấm công (giờ vào, giờ ra, muộn, về sớm, *đã sửa*), chạm một dòng để sửa hoặc bổ sung chấm công, nút xóa từng dòng, nút nổi *Xếp lịch* | Rỗng: "Chưa có ai được xếp lịch ngày này"; ca đã vào mà quá giờ kết thúc chưa ra: dòng màu đỏ "Quên chấm công ra?" |
 | 12 | Hộp thoại Xếp lịch | Quản lý | *Nhân viên*, *Ca*, *Số ngày liên tiếp* (từ 1 đến 31, nút + và −) | |
-| 13 | Mã QR / Màn hình chấm công | Quản lý | Mã QR lớn tự đổi, tên ca đang mở, dòng nhắc không chụp ảnh gửi người khác; bảng *Chấm công hôm nay* (Giờ, Mã NV, Họ tên, Ca, Vào, Ra, Ghi chú) và số liệu *Đã vào …* | Ngoài giờ ca: "Hiện không có ca nào đang mở chấm công"; chưa ai chấm: "Chưa có ai chấm công" |
+| 13 | Mã QR (tab Chấm công, thẻ *Mã QR*) | Quản lý | Mã QR lớn tự đổi, tên ca đang mở, dòng nhắc không chụp ảnh gửi người khác; bảng *Chấm công hôm nay* (Giờ, Mã NV, Họ tên, Ca, Vào, Ra, Ghi chú) và số liệu *Đã vào …* | Ngoài giờ ca: "Hiện không có ca nào đang mở chấm công"; chưa ai chấm: "Chưa có ai chấm công" |
 | 14 | Lương (QL) | Quản lý | Chọn tháng, ô chọn nhân viên, nút *Thêm / sửa lương một ngày*, danh sách ngày lương | Hộp sửa lương có *Số tiền (VND)* và *Ghi chú (lý do chỉnh sửa)* |
 | 15 | Máy kiosk (trang web) | Máy đặt ở công ty | Đồng hồ lớn, ca đang mở, mã QR lớn kèm thanh đếm ngược, 3 số liệu (*Đã vào ca*, *Đã ra ca*, *Chưa chấm công*), danh sách *Vừa chấm công* (tên, ca, giờ, *Đúng giờ* hoặc *Muộn N phút*), thông báo xanh khi có người vừa quét | Ngoài giờ ca: *Hiện chưa có ca chấm công* và ca kế tiếp; mất mạng: dải cảnh báo vàng và mã QR cũ bị ẩn sau 60 giây; lần đầu: form đăng nhập bằng mã và mật khẩu tài khoản kiosk (có liên kết "Dùng khóa thiết bị" cho cách cũ); khi tài khoản bị khóa hoặc đặt lại mật khẩu: tự quay về form đăng nhập kèm lời giải thích |
-| 16 | Tài khoản máy kiosk (QL) | Quản lý | Danh sách tài khoản kiosk (tên máy, mã KIOSK01..., trạng thái: chưa đăng nhập, đang chạy, đã khóa); nút thêm; chạm một dòng để khóa, mở lại hoặc đặt lại mật khẩu; mật khẩu hiện một lần kèm nút sao chép | Chưa có tài khoản nào; mất kết nối (nút thử lại) | Thêm và đặt lại mật khẩu hiện hộp thoại mật khẩu không đóng được bằng chạm ra ngoài |
+| 16 | Tài khoản máy kiosk (tab Chấm công, thẻ *Máy kiosk*) | Quản lý | Danh sách tài khoản kiosk (tên máy, mã KIOSK01..., trạng thái: chưa đăng nhập, đang chạy, đã khóa); nút thêm; chạm một dòng để khóa, mở lại hoặc đặt lại mật khẩu; mật khẩu hiện một lần kèm nút sao chép | Chưa có tài khoản nào; mất kết nối (nút thử lại) | Thêm và đặt lại mật khẩu hiện hộp thoại mật khẩu không đóng được bằng chạm ra ngoài |
 | 17 | Cảnh báo đăng xuất (NV) | Nhân viên | Hộp thoại khi bấm Đăng xuất trong giờ làm: biểu tượng cảnh báo, câu mô tả tình trạng (ca nào, đã vào lúc mấy giờ, chưa ra) và giờ, ngày sẽ báo cho quản lý; nút *Ở lại* và nút đỏ *Vẫn đăng xuất* | Mất mạng: hộp thoại thứ hai nói rõ quản lý sẽ không nhận được thông báo, nút *Thử lại sau* và *Vẫn đăng xuất* |
 | 18 | Thông báo (QL) | Quản lý | Chuông có số chưa đọc trên thanh tiêu đề; trang danh sách: tiêu đề in đậm khi chưa đọc, nội dung, giờ và ngày, chấm màu cho chưa đọc; nút *Đánh dấu đã đọc hết* | Chưa có thông báo nào; dòng nhắc "Có thông báo mới" khi số chưa đọc tăng |
 | 19 | Sửa/bổ sung chấm công (QL) | Quản lý | Mở bằng cách chạm một dòng ở tab Lịch: tên, ca, ngày; nút chọn *Giờ vào*, *Giờ ra* (có nút xóa giờ ra), ô *Lý do* bắt buộc, *Xem lịch sử sửa* | Thiếu lý do, giờ ra trước giờ vào, giờ ở tương lai, chưa đổi gì: báo lỗi ngay trong hộp thoại |
 | 20 | Giờ các ca (QL) | Quản lý | Mở bằng nút đồng hồ ở tab Lịch: danh sách ca và giờ; chạm để chọn giờ bắt đầu, kết thúc (24 giờ) | Giờ bắt đầu không trước giờ kết thúc: báo lỗi |
+| 21 | Báo cáo tổng hợp (tab Báo cáo, thẻ *Tổng hợp*) | Quản lý | Chọn tháng bằng mũi tên; ô số liệu toàn công ty (nhân viên, ca đã xếp, đã chấm công, tỉ lệ chuyên cần, vắng, đi muộn, về sớm, quên chấm ra, đăng xuất trong giờ, sửa chấm công, tổng giờ làm, tổng lương; ô có vấn đề tô màu cảnh báo); danh sách nhân viên mở rộng được để xem chi tiết; danh sách theo ngày có thanh tỉ lệ chuyên cần | Tháng chưa có lịch: "Tháng này chưa có lịch làm việc"; mất kết nối: nút thử lại |
+| 22 | Nhật ký thao tác (tab Báo cáo, thẻ *Nhật ký thao tác*) | Quản lý | Bộ lọc: khoảng ngày (mặc định 7 ngày gần nhất, tối đa 93), nhóm thao tác, kết quả, ô tìm theo mã/tên/nội dung; danh sách mới nhất trước: tên thao tác, thời điểm, người làm, đối tượng, lỗi (dòng thất bại tô đỏ); nút *Tải thêm*; chạm một dòng để xem đầy đủ (giá trị cũ, giá trị mới, lý do, IP) | Không có dòng nào khớp bộ lọc; chọn quá 93 ngày: báo lỗi |
 
 ## 2b. Màn hình máy kiosk (số 15)
 
@@ -86,5 +88,5 @@ Các điểm sau là nhận xét từ đọc code, chưa kiểm chứng với ng
 - Wireframe hoặc mockup cho các màn hình ở mục 2 (có thể làm trên Figma và đặt liên kết hoặc ảnh xuất vào thư mục `ui/`).
 - Bộ nguyên tắc hình ảnh: màu, cỡ chữ, khoảng cách, trạng thái nút.
 - Kiểm tra khả năng tiếp cận: độ tương phản, cỡ chữ khi người dùng phóng to, vùng chạm tối thiểu.
-- Thiết kế cho các tính năng chưa có: báo cáo (G), thông báo đẩy (H). Màn hình cảnh báo đăng xuất và thông báo (F) đã có ở dạng đơn giản (số 17, 18), cần Trang duyệt lại.
+- Thiết kế cho tính năng chưa có: thông báo đẩy (H), xuất báo cáo ra file. Màn hình cảnh báo đăng xuất, thông báo (F), báo cáo và nhật ký (G) đã có ở dạng đơn giản (số 17, 18, 21, 22), cần Trang duyệt lại.
 - Kiểm thử khả dụng với vài nhân viên và một quản lý thật.

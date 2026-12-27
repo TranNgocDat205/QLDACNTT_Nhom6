@@ -10,7 +10,8 @@ Một dự án gồm backend, app di động và màn hình kiosk. Quản lý c�
 | Thiết kế (kiến trúc, CSDL, API, giao diện) | Markdown | `docs/thiet-ke/` |
 
 Chức năng: đăng nhập và phân quyền, quản lý nhân viên, ca và lịch làm việc, sửa giờ ca, QR động, chấm công vào/ra, quản lý sửa hoặc bổ sung chấm công (có nhật ký), bảng chấm công trực tiếp, lương theo giờ, sửa lương có nhật ký, kiosk, cảnh báo khi nhân viên đăng xuất trong giờ làm và thông báo cho quản lý trong app.
-Chưa có: báo cáo và tra cứu audit log (G), thông báo đẩy khi app đóng (H).
+Báo cáo tổng hợp theo tháng (theo nhân viên, theo ngày) và tra cứu nhật ký thao tác (ai làm gì, với ai, lúc nào, kể cả đăng nhập sai) nằm ở tab **Báo cáo** của quản lý.
+Chưa có: thông báo đẩy khi app đóng (H), xuất báo cáo ra file.
 
 ## Chạy backend
 
@@ -19,7 +20,7 @@ Cần Node.js 22.9 trở lên.
 ```powershell
 cd backend
 npm install
-npm test                 # 31 test phải qua
+npm test                 # 37 test phải qua
 $env:MANAGER_PASSWORD = "MatKhauTam123"   # mật khẩu tạm của quản lý, sẽ bắt đổi khi đăng nhập
 npm run seed             # tạo tài khoản quản lý QL0001 (chỉ cần một lần cho mỗi CSDL)
 npm start                # http://localhost:3000
@@ -60,6 +61,10 @@ Trên máy kiosk mở `http://<máy chủ>:3000/kiosk/` bằng Chrome hoặc Edg
 1. Nhân viên đang trong ca (hoặc đã chấm công vào mà chưa ra) bấm menu tài khoản, chọn **Đăng xuất**: app hiện cảnh báo. Chọn **Vẫn đăng xuất**.
 2. Trên app quản lý, chuông thông báo hiện số 1 trong vòng 30 giây; mở ra thấy "... đã đăng xuất lúc HH:MM ngày DD/MM/YYYY ...".
 3. Tab **Lịch**: chạm dòng của nhân viên để sửa giờ vào/ra hoặc bổ sung chấm công (bắt buộc ghi lý do). Nút đồng hồ cạnh ngày để sửa giờ các ca.
+
+## Thử báo cáo và nhật ký
+
+Tab **Báo cáo**, thẻ *Tổng hợp*: chọn tháng, xem số liệu toàn công ty và từng nhân viên. Thẻ *Nhật ký thao tác*: thử đăng nhập sai một lần trên điện thoại rồi lọc "Thất bại", sẽ thấy dòng "Đăng nhập app (thất bại)" kèm mã đã gõ và IP. Nhật ký chỉ có từ lúc cài bản này; các thao tác trước đó không có.
 
 ## Hạn chế đã biết
 

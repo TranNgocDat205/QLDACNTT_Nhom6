@@ -9,7 +9,8 @@ Màn hình QR chung = app Flutter đăng nhập bằng tài khoản quản lý (
 
 - `src/app.js` dựng Express rồi gọi `register(app, ctx)` của từng module. Không chứa logic nghiệp vụ.
 - `src/core/context.js` tạo `ctx` truyền cho mọi module: kết nối CSDL, đồng hồ (`now`, tiêu chuẩn hóa để test), cấu hình, các hàm bảo vệ route (`asEmployee`, `asManager`), và `ctx.services` để module này gọi module khác.
-- Module hiện có: `accounts`, `shifts`, `payroll`, `attendance`, `monitoring` (F).
+- Module hiện có: `accounts`, `shifts`, `payroll`, `attendance`, `monitoring` (F), `reports` (G).
+- Module nào cần middleware chạy trước mọi route thì xuất thêm hàm `before(app, ctx)`; `app.js` gọi `before` của mọi module trước khi đăng ký route (hiện chỉ module G dùng, để ghi nhật ký).
 - Giờ địa phương mặc định UTC+7 (`TZ_OFFSET_MINUTES`). Thời điểm lưu trong CSDL là ISO UTC; ngày làm việc lưu `YYYY-MM-DD` theo giờ địa phương.
 
 ## Máy kiosk
@@ -36,6 +37,15 @@ Máy cố định ở công ty (PC, máy tính bảng, màn hình thông minh) m
 - Quản lý chạm một dòng trong tab Lịch để sửa giờ vào, giờ ra, hoặc bổ sung chấm công cho ca đã xếp lịch. Bắt buộc ghi lý do; giờ cũ, giờ mới, người sửa lưu trong `attendance_audit`.
 - Sau mỗi lần sửa, số phút đi muộn, về sớm và lương ngày đó được tính lại (trừ ngày quản lý đã sửa tay lương).
 - Tab Lịch đánh dấu đỏ ca đã vào mà quá giờ kết thúc vẫn chưa chấm công ra ("Quên chấm công ra?").
+
+## Báo cáo và nhật ký thao tác (module G)
+
+- **Nhật ký thao tác** do một middleware ghi tự động, không cần sửa route của module khác. Danh mục API được ghi nằm ở `reports/audit.catalog.js`: đăng nhập app và kiosk (cả thành công lẫn thất bại), đổi mật khẩu, đăng xuất, thêm/sửa nhân viên, cấp lại mật khẩu, sửa giờ ca, xếp/xóa lịch, quét chấm công, bổ sung/sửa chấm công, sửa lương, tài khoản và khóa kiosk. Các lệnh dòng lệnh trên máy chủ (`seed`, `reset-password`, `kiosk-account`, `kiosk-key`) cũng ghi vào nhật ký.
+- Mỗi dòng ghi: thời điểm, người thao tác, hành động, đối tượng (tên đọc được, kể cả khi bản ghi vừa bị xóa), nhân viên bị tác động, kết quả và mã lỗi, IP, chi tiết. Với thao tác sửa, chi tiết có cả giá trị cũ (`old_...`) và giá trị mới.
+- **Không bao giờ lưu:** mật khẩu, mật khẩu ban đầu, token đăng nhập, mã QR, khóa thiết bị kiosk, vị trí GPS. Bộ lọc bỏ mọi trường có tên chứa `pass`, `token`, `secret`, `key`, `lat`, `lng`; kết quả trả về chỉ được đọc vài trường an toàn đã chọn.
+- Ghi nhật ký lỗi thì chỉ in ra console, không làm hỏng thao tác của người dùng.
+- **Báo cáo tổng hợp** tính trực tiếp từ dữ liệu lịch, chấm công, lương, nhật ký sửa và đăng xuất; không lưu bảng riêng nên luôn khớp dữ liệu hiện tại. Cách tính từng chỉ số ghi ở đầu `reports/reports.service.js`.
+- **Giới hạn:** sửa thẳng file CSDL hoặc gọi API không có trong danh mục thì không được ghi; nhật ký nằm cùng CSDL nên ai sửa được file CSDL cũng sửa được nhật ký; chưa có xuất file (CSV, Excel); chưa có chính sách xóa nhật ký cũ.
 
 ## Bảo mật đã có
 

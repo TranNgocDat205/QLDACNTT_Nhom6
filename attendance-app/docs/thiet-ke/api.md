@@ -42,6 +42,10 @@ Mọi API trả JSON. Lỗi có dạng `{ "error": "...", "code": "..." }`. Tr�
 | monitoring | `POST /api/notifications/:id/read` | NV | Đánh dấu một thông báo đã đọc |
 | monitoring | `POST /api/notifications/read-all` | NV | Đánh dấu tất cả đã đọc |
 | monitoring | `GET /api/logout-events?from&to&user_id` | QL | Lịch sử đăng xuất của nhân viên (`during_work`, `reason`, ca) |
+| reports | `GET /api/reports/summary?from&to&user_id` | NV | Tổng hợp theo nhân viên và toàn công ty: ca xếp, đã chấm, vắng, chưa tới, đi muộn, về sớm, quên chấm ra, giờ làm trong khung ca, lương, số lần sửa chấm công, đăng xuất trong giờ làm, tỉ lệ chuyên cần. Nhân viên chỉ nhận dòng của mình |
+| reports | `GET /api/reports/daily?from&to&user_id` | NV | Các chỉ số trên theo từng ngày trong kỳ |
+| reports | `GET /api/audit-log?from&to&category&action&success&user_id&q&before_id&limit` | QL | Tra cứu nhật ký thao tác, mới nhất trước. `user_id`: người thao tác hoặc người bị tác động; `q`: tìm trong mã, tên, đối tượng, chi tiết; phân trang bằng `next_before_id` |
+| reports | `GET /api/audit-log/actions` | QL | Danh sách nhóm và mã thao tác kèm tên tiếng Việt (cho bộ lọc) |
 
 Trang kiosk `GET /kiosk/` là tệp tĩnh (HTML, JS, CSS), không cần đăng nhập và không chứa bí mật; khóa máy chỉ nằm trong trình duyệt của máy kiosk.
 
@@ -49,4 +53,4 @@ Giới hạn khoảng ngày của `from`/`to`: tối đa 93 ngày; mặc định
 
 Mã lỗi thường gặp: `UNAUTHENTICATED` (401), `KIOSK_UNAUTHORIZED` (401, khóa kiosk sai hoặc bị thu hồi), `PASSWORD_CHANGE_REQUIRED` (403), `FORBIDDEN` (403), `VALIDATION` (400), `QR_INVALID` (400), `NOT_SCHEDULED` (403 khi quét, 409 khi quản lý bổ sung), `ALREADY_EXISTS` (409), `KIOSK_ACCOUNT` (401), `OUT_OF_WINDOW`, `OUT_OF_RANGE` (403), `TOO_SOON` (409), `CONFLICT` (409), `RATE_LIMITED` (429).
 
-API của G (báo cáo, tra cứu audit log) chưa tồn tại; người làm thêm dòng vào bảng này.
+Nhật ký thao tác tự ghi mọi API có trong `backend/src/modules/reports/audit.catalog.js`, kể cả khi thất bại. Thêm API mới làm thay đổi dữ liệu thì thêm một dòng vào danh mục đó.

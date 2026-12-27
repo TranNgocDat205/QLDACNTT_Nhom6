@@ -10,6 +10,7 @@ src/
     shifts/              D: ca làm, lịch làm việc
     attendance/          E: mã QR động, chấm công vào/ra, quản lý sửa/bổ sung chấm công, bảng trực tiếp, máy kiosk
     monitoring/          F: cảnh báo đăng xuất trong giờ làm, thông báo cho quản lý
+    reports/             G: báo cáo tổng hợp, nhật ký thao tác (audit log) tự ghi
     payroll/             lương theo giờ, sửa lương, nhật ký sửa lương
   scripts/               seed.js (tạo quản lý), reset-password.js, kiosk-account.js, kiosk-key.js (cấp tài khoản và khóa cho máy kiosk)
 public/kiosk/            trang web máy kiosk (tệp tĩnh, không cần build)

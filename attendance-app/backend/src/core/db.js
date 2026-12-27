@@ -129,6 +129,29 @@ CREATE TABLE IF NOT EXISTS notifications (
   read_at TEXT
 );
 CREATE INDEX IF NOT EXISTS idx_notifications_recipient ON notifications(recipient_id, read_at);
+-- Module G: nhật ký thao tác. Chỉ thêm, không có API sửa hay xóa. Không bao giờ lưu mật khẩu, token, khóa, vị trí GPS.
+-- actor_code: mã người thao tác (với đăng nhập thất bại là mã đã gõ). subject_user_id: nhân viên bị tác động.
+CREATE TABLE IF NOT EXISTS audit_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  at TEXT NOT NULL,
+  actor_id INTEGER REFERENCES users(id),
+  actor_code TEXT,
+  actor_role TEXT,
+  action TEXT NOT NULL,
+  target_type TEXT,
+  target_id INTEGER,
+  target_label TEXT,
+  subject_user_id INTEGER REFERENCES users(id),
+  status INTEGER NOT NULL,
+  success INTEGER NOT NULL,
+  error_code TEXT,
+  details TEXT,
+  ip TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_audit_at ON audit_log(at);
+CREATE INDEX IF NOT EXISTS idx_audit_action ON audit_log(action);
+CREATE INDEX IF NOT EXISTS idx_audit_actor ON audit_log(actor_id);
+CREATE INDEX IF NOT EXISTS idx_audit_subject ON audit_log(subject_user_id);
 `;
 
 const DEFAULT_SHIFTS = [

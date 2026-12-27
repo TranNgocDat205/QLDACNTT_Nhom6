@@ -5,6 +5,7 @@ const fs = require('fs');
 const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const { openDb } = require('../core/db');
+const { writeAudit } = require('../modules/reports/audit.store');
 
 const dbPath = process.env.DB_PATH || path.join(__dirname, '..', '..', 'data', 'attendance.db');
 fs.mkdirSync(path.dirname(dbPath), { recursive: true });
@@ -25,9 +26,17 @@ const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789';
 const password =
   process.env.MANAGER_PASSWORD || Array.from({ length: 12 }, () => alphabet[crypto.randomInt(alphabet.length)]).join('');
 const hash = bcrypt.hashSync(password, 10);
-db.prepare(
+const created = db.prepare(
   "INSERT INTO users (employee_code, full_name, role, password_hash, must_change_password) VALUES (?,?, 'manager', ?, 1)",
 ).run(code, name, hash);
+writeAudit(db, {
+  actorRole: 'cli',
+  actorCode: 'MAY-CHU',
+  action: 'cli.seed_manager',
+  targetType: 'user',
+  targetId: created.lastInsertRowid,
+  targetLabel: `${code} ${name}`,
+});
 
 console.log(`Đã tạo quản lý: ${code}`);
 if (!process.env.MANAGER_PASSWORD) console.log(`Mật khẩu tạm (chỉ hiện một lần, sẽ bắt đổi khi đăng nhập): ${password}`);

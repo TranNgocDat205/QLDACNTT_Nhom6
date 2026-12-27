@@ -4,6 +4,7 @@
 const path = require('path');
 const { openDb } = require('../core/db');
 const { createKioskAccount } = require('../modules/attendance/kiosk.routes');
+const { writeAudit } = require('../modules/reports/audit.store');
 
 const name = (process.argv.slice(2).join(' ') || '').trim();
 if (!name) {
@@ -19,6 +20,14 @@ if (!manager) {
 }
 const { account, password } = createKioskAccount(db, { name, createdBy: manager.id, at: new Date().toISOString() });
 const base = (process.env.PUBLIC_URL || 'http://localhost:3000').replace(/\/$/, '');
+writeAudit(db, {
+  actorRole: 'cli',
+  actorCode: 'MAY-CHU',
+  action: 'cli.kiosk_account_create',
+  targetType: 'kiosk_account',
+  targetId: account.id,
+  targetLabel: `${account.account_code} ${account.name}`,
+});
 console.log(`Đã tạo tài khoản máy kiosk "${account.name}".\n`);
 console.log(`  Địa chỉ:    ${base}/kiosk/`);
 console.log(`  Mã tài khoản: ${account.account_code}`);

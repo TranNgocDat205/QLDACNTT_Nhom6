@@ -4,6 +4,7 @@
 const path = require('path');
 const { openDb } = require('../core/db');
 const { createKioskDevice } = require('../modules/attendance/kiosk.routes');
+const { writeAudit } = require('../modules/reports/audit.store');
 
 const name = (process.argv.slice(2).join(' ') || '').trim();
 if (!name) {
@@ -18,6 +19,14 @@ if (!manager) {
   process.exit(1);
 }
 const { device, key } = createKioskDevice(db, { name, createdBy: manager.id, at: new Date().toISOString() });
+writeAudit(db, {
+  actorRole: 'cli',
+  actorCode: 'MAY-CHU',
+  action: 'cli.kiosk_key_create',
+  targetType: 'kiosk_device',
+  targetId: device.id,
+  targetLabel: device.name,
+});
 const base = (process.env.PUBLIC_URL || 'http://localhost:3000').replace(/\/$/, '');
 console.log(`Đã tạo máy kiosk #${device.id} "${device.name}".\n`);
 console.log('Mở địa chỉ này MỘT LẦN trên máy kiosk (khóa được lưu vào trình duyệt của máy đó):');
