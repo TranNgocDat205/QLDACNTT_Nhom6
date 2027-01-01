@@ -39,6 +39,17 @@ module.exports = function registerPayrollRoutes(app, ctx) {
         'INSERT INTO salary_audit (user_id, work_date, old_amount, new_amount, note, edited_by, edited_at) VALUES (?,?,?,?,?,?,?)',
       ).run(user.id, date, old ? old.amount : null, amount, note, req.user.id, nowIso());
     })();
+    // Module H: báo cho nhân viên khi lương ngày của họ được sửa (trong app)
+    if (ctx.services.notify) {
+      const n = ctx.services.notify;
+      n.send({
+        to: user.id,
+        type: 'salary_edited',
+        title: 'Lương được điều chỉnh',
+        body: `Lương ngày ${n.localDate(date)} của bạn được quản lý điều chỉnh thành ${n.money(amount)}.${note ? ` Ghi chú: ${note}` : ''}`,
+        subjectUserId: user.id,
+      });
+    }
     res.json({ user_id: user.id, work_date: date, amount, note });
   });
 

@@ -12,6 +12,7 @@ const modules = [
   require('./modules/attendance'), // E: mã QR động, chấm công vào/ra, sửa/bổ sung chấm công, máy kiosk
   require('./modules/monitoring'), // F: cảnh báo khi đăng xuất trong giờ làm, thông báo cho quản lý
   require('./modules/reports'), //    G: báo cáo tổng hợp, tra cứu nhật ký thao tác (audit log)
+  require('./modules/notify'), //     H: dịch vụ thông báo (trong app, Telegram, webhook), nhắc việc, kiểm tra sức khỏe
 ];
 
 function createApp(opts) {
@@ -24,6 +25,9 @@ function createApp(opts) {
   // Middleware của module (vd. ghi nhật ký thao tác của G) phải gắn trước mọi route
   for (const register of modules) if (register.before) register.before(app, ctx);
   for (const register of modules) register(app, ctx);
+
+  // server.js dùng để chạy việc nền (nhắc việc, gửi thông báo); test dùng để gọi dịch vụ trực tiếp
+  app.locals.ctx = ctx;
 
   app.use('/api', notFound);
   app.use(errorHandler);

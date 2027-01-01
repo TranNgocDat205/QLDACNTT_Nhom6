@@ -10,7 +10,7 @@ lib/
     accounts/            quản lý nhân viên (quản lý)
     shifts/              lịch làm việc, giờ các ca (nhân viên xem, quản lý xếp)
     attendance/          quét QR (nhân viên), màn hình QR, tài khoản máy kiosk, sửa/bổ sung chấm công (quản lý)
-    monitoring/          chuông và trang thông báo (quản lý)
+    monitoring/          chuông và trang thông báo (quản lý và nhân viên), trang Kênh thông báo (quản lý)
     reports/             báo cáo tổng hợp và nhật ký thao tác (quản lý)
     payroll/             xem và sửa lương
 ```

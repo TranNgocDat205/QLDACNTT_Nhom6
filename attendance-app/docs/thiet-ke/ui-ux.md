@@ -19,7 +19,7 @@ flowchart TD
   R -- Quản lý --> M[Khung quản lý: Nhân viên / Lịch / Chấm công / Báo cáo / Lương, chuông thông báo]
 ```
 
-Cả hai khung dùng thanh điều hướng dưới (NavigationBar); góc phải thanh tiêu đề là menu tài khoản (Đổi mật khẩu, Đăng xuất); khung quản lý có thêm chuông thông báo bên trái menu. Mỗi lần chuyển tab, màn hình được dựng lại để dữ liệu luôn mới.
+Cả hai khung dùng thanh điều hướng dưới (NavigationBar); góc phải thanh tiêu đề là chuông thông báo và menu tài khoản (Đổi mật khẩu, Đăng xuất; quản lý có thêm *Kênh thông báo*). Mỗi lần chuyển tab, màn hình được dựng lại để dữ liệu luôn mới.
 
 ## 2. Danh mục màn hình
 
@@ -27,7 +27,7 @@ Cả hai khung dùng thanh điều hướng dưới (NavigationBar); góc phải
 |---|----------|---------|------------------|---------------------|
 | 1 | Đăng nhập | Cả hai | Ô *Mã nhân viên*, *Mật khẩu*, nút *Đăng nhập*, mục *Máy chủ* với ô *Địa chỉ máy chủ* | Hiện thông báo lỗi khi sai mã/mật khẩu |
 | 2 | Đổi mật khẩu | Cả hai | *Mật khẩu hiện tại*, *Mật khẩu mới (tối thiểu 8 ký tự)*, *Nhập lại mật khẩu mới* | Chế độ bắt buộc (lần đầu hoặc sau khi được cấp lại): chỉ có nút *Đăng xuất* để thoát |
-| 3 | Menu tài khoản | Cả hai | Tên người dùng, *Đổi mật khẩu*, *Đăng xuất* | |
+| 3 | Menu tài khoản | Cả hai | Tên người dùng, *Kênh thông báo* (chỉ quản lý), *Đổi mật khẩu*, *Đăng xuất* | |
 | 4 | Lịch làm việc (NV) | Nhân viên | Danh sách 30 ngày tới: ngày, ca, giờ; hôm nay có chú thích "(hôm nay)" và tô màu biểu tượng | Rỗng: "30 ngày tới bạn chưa có lịch làm việc"; kéo xuống để làm mới |
 | 5 | Chấm công (NV) | Nhân viên | Thẻ *Hôm nay* (các ca trong ngày), nút lớn *Quét mã QR để chấm công*, danh sách *14 ngày gần nhất* (giờ vào, giờ ra, số phút muộn) | Không có ca: "Bạn không có ca làm việc hôm nay"; chưa có lịch sử: "Chưa có lần chấm công nào" |
 | 6 | Quét mã chấm công | Nhân viên | Khung camera với dòng hướng dẫn quét; ở bản debug có nút bàn phím để nhập mã thử | Lỗi: hộp thoại *Chưa chấm công được* kèm lý do từ server. Thành công: quay về màn hình 5 và hiện hộp thoại kết quả (tên, ca, giờ, vào hay ra) kèm rung nhẹ |
@@ -42,11 +42,12 @@ Cả hai khung dùng thanh điều hướng dưới (NavigationBar); góc phải
 | 15 | Máy kiosk (trang web) | Máy đặt ở công ty | Đồng hồ lớn, ca đang mở, mã QR lớn kèm thanh đếm ngược, 3 số liệu (*Đã vào ca*, *Đã ra ca*, *Chưa chấm công*), danh sách *Vừa chấm công* (tên, ca, giờ, *Đúng giờ* hoặc *Muộn N phút*), thông báo xanh khi có người vừa quét | Ngoài giờ ca: *Hiện chưa có ca chấm công* và ca kế tiếp; mất mạng: dải cảnh báo vàng và mã QR cũ bị ẩn sau 60 giây; lần đầu: form đăng nhập bằng mã và mật khẩu tài khoản kiosk (có liên kết "Dùng khóa thiết bị" cho cách cũ); khi tài khoản bị khóa hoặc đặt lại mật khẩu: tự quay về form đăng nhập kèm lời giải thích |
 | 16 | Tài khoản máy kiosk (tab Chấm công, thẻ *Máy kiosk*) | Quản lý | Danh sách tài khoản kiosk (tên máy, mã KIOSK01..., trạng thái: chưa đăng nhập, đang chạy, đã khóa); nút thêm; chạm một dòng để khóa, mở lại hoặc đặt lại mật khẩu; mật khẩu hiện một lần kèm nút sao chép | Chưa có tài khoản nào; mất kết nối (nút thử lại) | Thêm và đặt lại mật khẩu hiện hộp thoại mật khẩu không đóng được bằng chạm ra ngoài |
 | 17 | Cảnh báo đăng xuất (NV) | Nhân viên | Hộp thoại khi bấm Đăng xuất trong giờ làm: biểu tượng cảnh báo, câu mô tả tình trạng (ca nào, đã vào lúc mấy giờ, chưa ra) và giờ, ngày sẽ báo cho quản lý; nút *Ở lại* và nút đỏ *Vẫn đăng xuất* | Mất mạng: hộp thoại thứ hai nói rõ quản lý sẽ không nhận được thông báo, nút *Thử lại sau* và *Vẫn đăng xuất* |
-| 18 | Thông báo (QL) | Quản lý | Chuông có số chưa đọc trên thanh tiêu đề; trang danh sách: tiêu đề in đậm khi chưa đọc, nội dung, giờ và ngày, chấm màu cho chưa đọc; nút *Đánh dấu đã đọc hết* | Chưa có thông báo nào; dòng nhắc "Có thông báo mới" khi số chưa đọc tăng |
+| 18 | Thông báo | Cả hai | Chuông có số chưa đọc trên thanh tiêu đề; trang danh sách: tiêu đề in đậm khi chưa đọc, nội dung, giờ và ngày, chấm màu cho chưa đọc; nút *Đánh dấu đã đọc hết*; biểu tượng theo loại (đăng xuất, chưa chấm vào, quên chấm ra: nền đỏ nhạt; lịch, chấm công, lương, nhắc chấm ra: nền thường) | Chưa có thông báo nào; dòng nhắc "Có thông báo mới" khi số chưa đọc tăng |
 | 19 | Sửa/bổ sung chấm công (QL) | Quản lý | Mở bằng cách chạm một dòng ở tab Lịch: tên, ca, ngày; nút chọn *Giờ vào*, *Giờ ra* (có nút xóa giờ ra), ô *Lý do* bắt buộc, *Xem lịch sử sửa* | Thiếu lý do, giờ ra trước giờ vào, giờ ở tương lai, chưa đổi gì: báo lỗi ngay trong hộp thoại |
 | 20 | Giờ các ca (QL) | Quản lý | Mở bằng nút đồng hồ ở tab Lịch: danh sách ca và giờ; chạm để chọn giờ bắt đầu, kết thúc (24 giờ) | Giờ bắt đầu không trước giờ kết thúc: báo lỗi |
 | 21 | Báo cáo tổng hợp (tab Báo cáo, thẻ *Tổng hợp*) | Quản lý | Chọn tháng bằng mũi tên; ô số liệu toàn công ty (nhân viên, ca đã xếp, đã chấm công, tỉ lệ chuyên cần, vắng, đi muộn, về sớm, quên chấm ra, đăng xuất trong giờ, sửa chấm công, tổng giờ làm, tổng lương; ô có vấn đề tô màu cảnh báo); danh sách nhân viên mở rộng được để xem chi tiết; danh sách theo ngày có thanh tỉ lệ chuyên cần | Tháng chưa có lịch: "Tháng này chưa có lịch làm việc"; mất kết nối: nút thử lại |
 | 22 | Nhật ký thao tác (tab Báo cáo, thẻ *Nhật ký thao tác*) | Quản lý | Bộ lọc: khoảng ngày (mặc định 7 ngày gần nhất, tối đa 93), nhóm thao tác, kết quả, ô tìm theo mã/tên/nội dung; danh sách mới nhất trước: tên thao tác, thời điểm, người làm, đối tượng, lỗi (dòng thất bại tô đỏ); nút *Tải thêm*; chạm một dòng để xem đầy đủ (giá trị cũ, giá trị mới, lý do, IP) | Không có dòng nào khớp bộ lọc; chọn quá 93 ngày: báo lỗi |
+| 23 | Kênh thông báo (QL) | Quản lý | Mở từ menu tài khoản: trạng thái Telegram và Webhook (*Đang bật* / *Chưa cấu hình*), nút *Gửi tin thử*, số tin *Đã gửi* / *Đang chờ* / *Lỗi*, danh sách lỗi gần đây, cấu hình nhắc việc | Chưa có kênh: nút *Gửi tin thử* mờ kèm hướng dẫn sửa `backend/.env`; kết quả gửi thử hiện trong hộp thoại theo từng kênh |
 
 ## 2b. Màn hình máy kiosk (số 15)
 
@@ -58,7 +59,8 @@ Khác với tab "Mã QR" trong app quản lý (số 13): kiosk không cần tài
 
 - **Màn hình QR thích ứng theo bề rộng:** từ 900 điểm ảnh trở lên chia hai cột (QR rộng 380 bên trái, bảng chấm công bên phải); hẹp hơn thì xếp dọc. Bảng làm mới mỗi 3 giây; mã QR tự lấy mã mới trước khi hết hạn (cách nhau 2 đến 60 giây theo `refresh_in` của server).
 - **Màn hình QR dành cho thiết bị đặt cố định** (máy tính bảng hoặc màn hình ở cửa) đăng nhập bằng tài khoản quản lý. Nếu thiết bị này bị lấy mất thì người nhặt có toàn quyền quản lý; đây là rủi ro thiết kế, xem mục 5.
-- **Thông báo thành công cho nhân viên** hiện bằng hộp thoại ở màn hình Chấm công sau khi quét, kèm rung nhẹ trên thiết bị; chưa có thông báo đẩy.
+- **Thông báo thành công cho nhân viên** hiện bằng hộp thoại ở màn hình Chấm công sau khi quét, kèm rung nhẹ trên thiết bị.
+- **Thông báo trong app** chỉ đến khi app đang mở (hỏi mỗi 30 giây). Quản lý nhận thêm qua Telegram/webhook khi app đóng; nhân viên thì chưa (cần Firebase, chưa làm).
 - **Tải dữ liệu:** các danh sách dùng chung một thành phần `Loader` (vòng xoay khi tải, lỗi kèm thử lại) và kéo xuống để làm mới.
 - **Tiền** hiển thị dạng số nguyên VND; **ngày** hiển thị kèm thứ trong tuần (hàm `dayLabel`).
 - **Giao diện** dùng Material 3 với màu chủ đạo chàm (indigo); chưa có chế độ tối được kiểm thử riêng.

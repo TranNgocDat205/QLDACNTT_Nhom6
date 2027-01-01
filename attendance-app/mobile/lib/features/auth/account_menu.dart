@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 
 import '../../core/api.dart';
+import '../monitoring/notify_channels_page.dart';
 import 'change_password_screen.dart';
 
-/// Menu tài khoản: đổi mật khẩu, đăng xuất.
+/// Menu tài khoản: đổi mật khẩu, đăng xuất; quản lý có thêm mục Kênh thông báo (module H).
 /// Nhân viên đăng xuất trong giờ làm (đang trong ca hoặc đã chấm công vào mà chưa ra) sẽ thấy cảnh báo trước;
 /// nếu vẫn đăng xuất, máy chủ gửi thông báo cho quản lý (module F).
 class AccountMenu extends StatelessWidget {
@@ -76,6 +77,8 @@ class AccountMenu extends StatelessWidget {
       onSelected: (v) {
         if (v == 'pw') {
           Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const ChangePasswordScreen()));
+        } else if (v == 'notify') {
+          Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => const NotifyChannelsPage()));
         } else if (v == 'out') {
           _logout(context);
         }
@@ -86,6 +89,7 @@ class AccountMenu extends StatelessWidget {
           child: Text('${user['full_name']}\n${user['employee_code']}'),
         ),
         const PopupMenuDivider(),
+        if (Api.instance.isManager) const PopupMenuItem<String>(value: 'notify', child: Text('Kênh thông báo')),
         const PopupMenuItem<String>(value: 'pw', child: Text('Đổi mật khẩu')),
         const PopupMenuItem<String>(value: 'out', child: Text('Đăng xuất')),
       ],

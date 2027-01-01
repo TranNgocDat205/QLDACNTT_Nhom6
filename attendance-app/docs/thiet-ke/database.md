@@ -14,6 +14,8 @@ Nguồn: `backend/src/core/db.js`. Số tiền là số nguyên VND. Ngày là `
 | `attendance_audit` | Nhật ký quản lý sửa hoặc bổ sung chấm công | `attendance_id`, `action` (`create`/`update`), `old_check_in_at`, `old_check_out_at`, `new_check_in_at`, `new_check_out_at`, `reason`, `edited_by`, `edited_at` |
 | `logout_events` | Mỗi lần nhân viên bấm đăng xuất (module F) | `user_id`, `at`, `work_date`, `during_work` (1 = đang trong giờ làm), `reason` (`open_attendance`/`during_shift`), `shift_id`, `attendance_id` |
 | `notifications` | Thông báo trong app, mỗi người nhận một dòng | `recipient_id`, `type` (vd. `logout_during_work`), `title`, `body`, `subject_user_id`, `created_at`, `read_at` |
+| `notification_deliveries` | Hàng đợi tin gửi ra ngoài app (module H). Mỗi tin cho quản lý tạo một dòng cho mỗi kênh đang bật | `channel` (`telegram`/`webhook`), `type`, `title`, `body`, `status` (`pending`/`sending`/`sent`/`failed`), `attempts` (tối đa 3), `next_attempt_at`, `last_error` (đã che token và địa chỉ webhook), `created_at`, `sent_at` |
+| `notify_reminders` | Đánh dấu nhắc việc đã gửi để mỗi việc chỉ nhắc một lần, kể cả khi máy chủ khởi động lại | khóa chính (`kind`, `ref_id`): `kind` là `checkout_reminder`/`forgot_checkout` (`ref_id` = `attendance.id`) hoặc `no_checkin` (`ref_id` = `schedules.id`); `sent_at` |
 | `audit_log` | Nhật ký thao tác của module G, chỉ thêm, không sửa, không xóa qua API | `at`, `actor_id`, `actor_code` (với đăng nhập thất bại là mã đã gõ), `actor_role` (`manager`/`employee`/`kiosk`/`cli`), `action` (vd. `employee.reset_password`), `target_type`, `target_id`, `target_label`, `subject_user_id` (nhân viên bị tác động), `status`, `success`, `error_code`, `details` (JSON đã bỏ mật khẩu, token, khóa, vị trí GPS), `ip` |
 | `salary_audit` | Nhật ký mỗi lần quản lý sửa lương | `user_id`, `work_date`, `old_amount`, `new_amount`, `note`, `edited_by`, `edited_at` |
 
@@ -128,6 +130,20 @@ erDiagram
     text error_code
     text details
     text ip }
+  notification_deliveries { int id PK
+    text channel
+    text type
+    text title
+    text body
+    text status
+    int attempts
+    text next_attempt_at
+    text last_error
+    text created_at
+    text sent_at }
+  notify_reminders { text kind PK
+    int ref_id PK
+    text sent_at }
 ```
 
 ## Quan hệ dạng chữ
@@ -141,6 +157,8 @@ attendance 1─n attendance_audit   (edited_by trỏ tới users)
 users 1─n logout_events
 users 1─n notifications     (recipient_id; subject_user_id là nhân viên được nhắc tới)
 users 1─n audit_log         (actor_id; subject_user_id là nhân viên bị tác động)
+notification_deliveries     (độc lập: bản sao nội dung tin gửi ra Telegram/webhook, không khóa ngoại)
+notify_reminders            (ref_id trỏ tới attendance.id hoặc schedules.id tùy kind, không khóa ngoại)
 ```
 
 ## Ghi chú
@@ -149,4 +167,5 @@ users 1─n audit_log         (actor_id; subject_user_id là nhân viên bị t�
 - Lương một ngày được tính lại mỗi khi nhân viên chấm công ra, bằng tổng thời gian nằm trong khung ca nhân với `hourly_rate`.
 - DB cũ có cột `daily_rate` được tự đổi tên thành `hourly_rate` và đặt về 0 khi mở (`migrateDailyToHourly`) để tránh tính sai tiền.
 - Quản lý sửa giờ chấm công thì `attendance` được cập nhật tại chỗ và giờ cũ nằm trong `attendance_audit`; không xóa dòng nhật ký nào.
+- `notification_deliveries` và `notify_reminders` là bảng mới của module H, được tạo tự động khi máy chủ mở CSDL cũ (không cần chạy lệnh nâng cấp). Cả hai lớn dần; chưa có chính sách xóa bớt.
 - `audit_log` lớn dần theo thời gian (mỗi lần quét chấm công là một dòng). Chưa có chính sách xóa bớt dữ liệu cũ; khi cần, nhóm thống nhất thời hạn lưu (vd. 2 năm) rồi mới làm.

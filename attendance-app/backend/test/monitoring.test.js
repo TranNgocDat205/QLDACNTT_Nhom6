@@ -89,10 +89,9 @@ test('đăng xuất khi đã chấm công vào mà chưa chấm ra, kể cả sa
   assert.match(n.body, /đăng xuất lúc 13:30 ngày 07\/12\/2026/);
   assert.match(n.body, /chưa chấm công ra/);
 
-  // đã có giờ ra (ví dụ quản lý bổ sung) -> hết "trong giờ làm". Ghi thẳng vào CSDL để test F không phụ thuộc
-  // chức năng sửa chấm công của module E.
+  // quản lý bổ sung giờ ra -> hết "trong giờ làm"
   const att = (await s.api('GET', `/api/attendance?from=${D}&to=${D}`, { token: mgr })).body.attendance[0];
-  s.db.prepare('UPDATE attendance SET check_out_at = ? WHERE id = ?').run(new Date(localMs(D, '12:00')).toISOString(), att.id);
+  await s.api('PATCH', `/api/attendance/${att.id}`, { token: mgr, body: { check_out: '12:00', reason: 'Quên chấm công ra' } });
   assert.equal((await s.api('GET', '/api/auth/logout-check', { token: emp.token })).body.warn, false);
 });
 
@@ -134,7 +133,9 @@ test('thông báo: mọi quản lý đang hoạt động đều nhận; mỗi ng
   assert.equal((await s.api('GET', '/api/notifications/unread-count', { token: mgr2 })).body.unread, 1);
   assert.equal((await s.api('POST', '/api/notifications/read-all', { token: mgr2 })).body.updated, 1);
   // nhân viên không có thông báo nào và không xem được lịch sử đăng xuất
-  assert.equal((await s.api('GET', '/api/notifications', { token: emp.token })).body.notifications.length, 0);
+  const own = (await s.api('GET', '/api/notifications', { token: emp.token })).body.notifications;
+  assert.ok(own.every((n) => n.type !== 'logout_during_work'), 'nhân viên không thấy thông báo dành cho quản lý');
+  assert.ok(own.some((n) => n.type === 'schedule_added'), 'nhân viên nhận thông báo lịch của mình (module H)');
   assert.equal((await s.api('GET', `/api/logout-events?from=${D}&to=${D}`, { token: emp.token })).status, 403);
   // quản lý đăng xuất không bị ghi, không gửi thông báo; chưa đăng nhập thì 401
   assert.equal((await s.api('POST', '/api/auth/logout', { token: mgr })).body.recorded, false);

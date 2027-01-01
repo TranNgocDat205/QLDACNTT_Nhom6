@@ -30,6 +30,9 @@ function createContext(opts) {
     qrStepSeconds = 30,
     geofence = null, // { lat, lng, radiusMeters }
     loginRateLimit = { windowMs: 15 * 60 * 1000, limit: 20 },
+    fetch = globalThis.fetch, // gọi dịch vụ bên ngoài (Telegram, webhook); test thay bằng hàm giả
+    notify = {}, // cấu hình dịch vụ thông báo (module H), xem modules/notify/README.md
+    env = 'development', // development | staging | production
   } = opts;
 
   if (!db || !jwtSecret) throw new Error('db và jwtSecret là bắt buộc');
@@ -123,6 +126,9 @@ function createContext(opts) {
     qrSecret,
     geofence,
     loginRateLimit,
+    fetch,
+    notifyConfig: notify,
+    env,
     signToken,
     getUserById,
     getUserByCode,

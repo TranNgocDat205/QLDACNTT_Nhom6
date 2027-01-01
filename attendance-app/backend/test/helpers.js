@@ -64,7 +64,7 @@ async function start(extra = {}) {
     return r.body.token;
   }
 
-  return { db, clock, base, api, managerToken, newEmployee, qr, close: () => server.close() };
+  return { db, clock, base, api, managerToken, newEmployee, qr, ctx: app.locals.ctx, close: () => server.close() };
 }
 
 module.exports = { start, localMs, TZ };

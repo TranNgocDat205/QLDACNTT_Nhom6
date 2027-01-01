@@ -2,14 +2,15 @@
 
 ```
 App Flutter (nhân viên, quản lý)  ──HTTP/JSON, Bearer JWT──►  Backend Node.js (Express 5)  ──►  SQLite (better-sqlite3)
-Màn hình QR chung = app Flutter đăng nhập bằng tài khoản quản lý (tab "Mã QR")
+Máy kiosk (trình duyệt, /kiosk/)   ──HTTP/JSON, khóa thiết bị─►        │
+                                                                        └──HTTPS (module H, tùy chọn)──►  Telegram Bot API / webhook
 ```
 
 ## Backend
 
 - `src/app.js` dựng Express rồi gọi `register(app, ctx)` của từng module. Không chứa logic nghiệp vụ.
 - `src/core/context.js` tạo `ctx` truyền cho mọi module: kết nối CSDL, đồng hồ (`now`, tiêu chuẩn hóa để test), cấu hình, các hàm bảo vệ route (`asEmployee`, `asManager`), và `ctx.services` để module này gọi module khác.
-- Module hiện có: `accounts`, `shifts`, `payroll`, `attendance`, `monitoring` (F), `reports` (G).
+- Module hiện có: `accounts`, `shifts`, `payroll`, `attendance`, `monitoring` (F), `reports` (G), `notify` (H).
 - Module nào cần middleware chạy trước mọi route thì xuất thêm hàm `before(app, ctx)`; `app.js` gọi `before` của mọi module trước khi đăng ký route (hiện chỉ module G dùng, để ghi nhật ký).
 - Giờ địa phương mặc định UTC+7 (`TZ_OFFSET_MINUTES`). Thời điểm lưu trong CSDL là ISO UTC; ngày làm việc lưu `YYYY-MM-DD` theo giờ địa phương.
 
@@ -28,9 +29,20 @@ Máy cố định ở công ty (PC, máy tính bảng, màn hình thông minh) m
 
 - Khi nhân viên bấm **Đăng xuất**, app hỏi `GET /api/auth/logout-check`. Nếu nhân viên đang trong giờ làm (đã chấm công vào mà chưa ra, hoặc đang trong giờ một ca được xếp hôm nay), app hiện cảnh báo và cho chọn *Ở lại* hoặc *Vẫn đăng xuất*.
 - Vẫn đăng xuất thì app gọi `POST /api/auth/logout` rồi mới xóa phiên ở máy. Máy chủ ghi vào `logout_events` và, nếu đang trong giờ làm, tạo một thông báo cho từng quản lý đang hoạt động: tên, mã nhân viên, giờ và ngày đăng xuất, ca, tình trạng chấm công.
-- App quản lý hỏi số thông báo chưa đọc mỗi 30 giây (chuông trên thanh tiêu đề) và hiện dòng nhắc khi có thông báo mới. Chưa có thông báo đẩy khi app quản lý đóng; việc đó cần Firebase Cloud Messaging (mục H).
+- App hỏi số thông báo chưa đọc mỗi 30 giây (chuông trên thanh tiêu đề) và hiện dòng nhắc khi có thông báo mới. Khi app đóng, quản lý vẫn nhận tin qua Telegram/webhook nếu máy chủ đã cấu hình (module H).
 - Mất mạng lúc đăng xuất: app nói rõ quản lý sẽ không nhận được thông báo và để nhân viên chọn thử lại hay vẫn đăng xuất.
 - **Không phát hiện được:** gỡ app, xóa dữ liệu app, tắt máy, phiên hết hạn sau 12 giờ. Chỉ có lần bấm nút Đăng xuất trong app được ghi nhận.
+
+## Tích hợp và dịch vụ thông báo (module H)
+
+- **Một cửa gửi thông báo:** `ctx.services.notify.send({ to, type, title, body, subjectUserId })`. `to` là `'managers'` (mọi quản lý đang hoạt động), một id hoặc danh sách id. Hàm luôn ghi thông báo trong app (bảng `notifications`); tin cho quản lý được xếp thêm vào `notification_deliveries` cho từng kênh đang bật. Module F gọi qua hàm này; module khác không tự ghi bảng `notifications`.
+- **Kênh ra ngoài:** webhook và Telegram Bot API (`sendMessage` vào một nhóm). Webhook tự nhận ra Discord (gửi `content`), Slack và Google Chat (gửi `text`); địa chỉ khác nhận JSON đủ trường `text`, `content`, `type`, `title`, `body`, `created_at` (cho n8n, Make, máy chủ tự viết). Bật bằng biến môi trường ở máy chủ; token và địa chỉ webhook không bao giờ đi qua app hay API.
+- **Telegram ở Việt Nam:** nhà mạng chặn Telegram từ tháng 5/2025, nên máy chủ đặt ở Việt Nam thường không gửi được; lỗi lưu lại có gợi ý chuyển sang webhook. Kênh Telegram chỉ hữu ích khi máy chủ đặt ở nước ngoài.
+- **Gửi không làm chậm thao tác:** thao tác của người dùng chỉ ghi hàng đợi; việc gửi chạy sau (`setImmediate`) với thời hạn 8 giây mỗi lần. Lỗi thì thử lại sau 1 phút rồi 5 phút, tối đa 3 lần, rồi đánh dấu `failed`. Lỗi lưu lại đã che token. Máy chủ bị tắt giữa lúc đang gửi thì lần khởi động sau gửi lại tin đó (có thể trùng một tin, không mất tin).
+- **Nhắc việc tự động:** máy chủ kiểm tra mỗi phút (`startJobs()` trong `server.js`; test và lệnh dòng lệnh không chạy). Chỉ xét ca hôm nay và hôm qua, bỏ qua việc cũ hơn 6 giờ để máy chủ khởi động lại không gửi dồn. Mỗi việc chỉ nhắc một lần nhờ `notify_reminders`.
+- **Nhân viên nhận thông báo trong app** khi được xếp hoặc bị hủy lịch, khi chấm công hoặc lương của mình bị sửa, và khi quên chấm công ra. Tin cho nhân viên không gửi ra Telegram/webhook.
+- **Staging:** cùng mã nguồn, chạy bằng `npm run staging` với `.env.staging` (cổng 3100, `data/staging.db`, `JWT_SECRET` riêng). Máy chủ từ chối chạy staging trên `attendance.db`. `npm run seed:staging` tạo dữ liệu mẫu qua chính API; `npm run smoke` kiểm tra nhanh một máy chủ đang chạy và trả mã thoát khác 0 khi có lỗi.
+- **Chưa có:** thông báo đẩy về điện thoại khi app đóng (Firebase Cloud Messaging), email, SMS.
 
 ## Sửa và bổ sung chấm công (module E)
 

@@ -93,6 +93,8 @@ module.exports = function createMonitoringService(ctx) {
 
   /** Gửi một thông báo tới mọi quản lý đang hoạt động. Trả về số người nhận. */
   function notifyManagers({ type, title, body, subjectUserId = null }) {
+    // Có module H thì gửi qua dịch vụ thông báo chung (kèm Telegram/webhook nếu đã cấu hình)
+    if (ctx.services.notify) return ctx.services.notify.send({ to: 'managers', type, title, body, subjectUserId }).inApp;
     const managers = db.prepare("SELECT id FROM users WHERE role = 'manager' AND active = 1").all();
     const ins = db.prepare(
       'INSERT INTO notifications (recipient_id, type, title, body, subject_user_id, created_at) VALUES (?,?,?,?,?,?)',

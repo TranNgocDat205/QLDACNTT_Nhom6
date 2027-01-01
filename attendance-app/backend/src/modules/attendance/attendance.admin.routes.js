@@ -61,6 +61,21 @@ module.exports = function registerAttendanceAdminRoutes(app, ctx) {
     return r && { ...r, edited: !!r.edited };
   };
 
+  // Module H: báo cho nhân viên khi quản lý sửa hoặc bổ sung chấm công của họ (trong app)
+  function notifyEmployee(a, verb, reason, manager) {
+    const n = services.notify;
+    if (!n || !a) return;
+    n.send({
+      to: a.user_id,
+      type: 'attendance_edited',
+      title: 'Chấm công của bạn đã được điều chỉnh',
+      body:
+        `${manager.full_name} đã ${verb} chấm công ${a.shift_name} ngày ${n.localDate(a.work_date)}: ` +
+        `vào ${n.localTime(a.check_in_at)}, ra ${a.check_out_at ? n.localTime(a.check_out_at) : 'chưa có'}. Lý do: ${reason}`,
+      subjectUserId: a.user_id,
+    });
+  }
+
   const insertAudit = db.prepare(
     `INSERT INTO attendance_audit
        (attendance_id, action, old_check_in_at, old_check_out_at, new_check_in_at, new_check_out_at, reason, edited_by, edited_at)
@@ -100,6 +115,7 @@ module.exports = function registerAttendanceAdminRoutes(app, ctx) {
       services.payroll?.recomputeDaySalary(userId, date, emp.hourly_rate);
       return info.lastInsertRowid;
     })();
+    notifyEmployee(loadRow(id), 'bổ sung', reason, req.user);
     res.status(201).json({ attendance: loadRow(id) });
   });
 
@@ -142,6 +158,7 @@ module.exports = function registerAttendanceAdminRoutes(app, ctx) {
       const emp = getUserById.get(row.user_id);
       services.payroll?.recomputeDaySalary(row.user_id, row.work_date, emp.hourly_rate);
     })();
+    notifyEmployee(loadRow(row.id), 'sửa', reason, req.user);
     res.json({ attendance: loadRow(row.id) });
   });
 

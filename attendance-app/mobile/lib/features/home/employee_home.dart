@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../attendance/employee_attendance_page.dart';
 import '../auth/account_menu.dart';
+import '../monitoring/notifications.dart';
 import '../payroll/salary_view.dart';
 import '../shifts/employee_schedule_page.dart';
 
@@ -26,7 +27,7 @@ class _EmployeeHomeState extends State<EmployeeHome> {
       _ => const SalaryView(key: ValueKey('salary'), manager: false),
     };
     return Scaffold(
-      appBar: AppBar(title: Text(_titles[_index]), actions: const [AccountMenu()]),
+      appBar: AppBar(title: Text(_titles[_index]), actions: const [NotificationBell(), AccountMenu()]),
       body: page,
       bottomNavigationBar: NavigationBar(
         selectedIndex: _index,

@@ -5,9 +5,10 @@ import 'package:flutter/material.dart';
 import '../../core/api.dart';
 import '../../core/util.dart';
 
-/// Chuông thông báo trên thanh tiêu đề của quản lý (module F).
+/// Chuông thông báo trên thanh tiêu đề của quản lý và nhân viên (module F, H).
 /// Hỏi máy chủ số thông báo chưa đọc mỗi 30 giây khi app đang mở; có thông báo mới thì hiện một dòng nhắc.
-/// Chưa có thông báo đẩy khi app đóng (mục H).
+/// Khi app đóng, app không nhận được gì: thông báo cho quản lý đi qua Telegram/webhook (mục H, cấu hình ở máy chủ).
+/// Thông báo đẩy về điện thoại (Firebase) chưa làm.
 class NotificationBell extends StatefulWidget {
   const NotificationBell({super.key});
 
@@ -73,6 +74,20 @@ class _NotificationBellState extends State<NotificationBell> {
   }
 }
 
+/// Biểu tượng và màu theo loại thông báo. Loại lạ (máy chủ mới hơn app) dùng chuông mặc định.
+({IconData icon, bool alert}) notificationStyle(String? type) => switch (type) {
+      'logout_during_work' => (icon: Icons.logout, alert: true),
+      'forgot_checkout' => (icon: Icons.running_with_errors, alert: true),
+      'no_checkin' => (icon: Icons.person_off_outlined, alert: true),
+      'checkout_reminder' => (icon: Icons.alarm, alert: false),
+      'schedule_added' => (icon: Icons.event_available, alert: false),
+      'schedule_removed' => (icon: Icons.event_busy, alert: true),
+      'attendance_edited' => (icon: Icons.edit_calendar, alert: false),
+      'salary_edited' => (icon: Icons.payments_outlined, alert: false),
+      'test' => (icon: Icons.campaign_outlined, alert: false),
+      _ => (icon: Icons.notifications, alert: false),
+    };
+
 /// Danh sách thông báo, mới nhất ở trên. Chạm một thông báo để đánh dấu đã đọc.
 class NotificationsPage extends StatefulWidget {
   const NotificationsPage({super.key});
@@ -133,11 +148,11 @@ class _NotificationsPageState extends State<NotificationsPage> {
                     itemBuilder: (context, i) {
                       final n = items[i];
                       final unread = n['read_at'] == null;
-                      final isLogout = n['type'] == 'logout_during_work';
+                      final style = notificationStyle(n['type'] as String?);
                       return ListTile(
                         leading: CircleAvatar(
-                          backgroundColor: isLogout ? Theme.of(context).colorScheme.errorContainer : null,
-                          child: Icon(isLogout ? Icons.logout : Icons.notifications),
+                          backgroundColor: style.alert ? Theme.of(context).colorScheme.errorContainer : null,
+                          child: Icon(style.icon),
                         ),
                         title: Text(
                           '${n['title']}',

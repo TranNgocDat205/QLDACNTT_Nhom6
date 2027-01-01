@@ -16,7 +16,7 @@ const CATEGORIES = [
   { key: 'attendance', label: 'Chấm công' },
   { key: 'salary', label: 'Lương' },
   { key: 'kiosk', label: 'Máy kiosk' },
-  { key: 'system', label: 'Dòng lệnh trên máy chủ' },
+  { key: 'system', label: 'Hệ thống' },
 ];
 
 const ENTRIES = [
@@ -78,6 +78,7 @@ const ENTRIES = [
     method: 'DELETE', path: /^\/api\/kiosk-devices\/(\d+)$/, action: 'kiosk_device.revoke', label: 'Thu hồi khóa kiosk',
     category: 'kiosk', pathTarget: 'kiosk_device',
   },
+  { method: 'POST', path: /^\/api\/notify\/test$/, action: 'notify.test', label: 'Gửi thông báo thử', category: 'system' },
   {
     method: 'POST', path: /^\/api\/kiosk\/login$/, action: 'kiosk.login', label: 'Máy kiosk đăng nhập', category: 'kiosk',
     actorCode: (req) => req.body?.account_code, actorRole: 'kiosk',
@@ -90,6 +91,7 @@ const CLI_ACTIONS = [
   { action: 'cli.kiosk_account_create', label: 'Tạo tài khoản kiosk bằng dòng lệnh', category: 'system' },
   { action: 'cli.kiosk_key_create', label: 'Cấp khóa kiosk bằng dòng lệnh', category: 'system' },
   { action: 'cli.seed_manager', label: 'Tạo tài khoản quản lý bằng dòng lệnh', category: 'system' },
+  { action: 'cli.seed_staging', label: 'Tạo dữ liệu mẫu cho staging', category: 'system' },
 ];
 
 const ACTIONS = [...ENTRIES.map(({ action, label, category }) => ({ action, label, category })), ...CLI_ACTIONS];

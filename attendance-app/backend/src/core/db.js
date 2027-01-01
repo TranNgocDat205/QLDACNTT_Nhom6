@@ -152,6 +152,28 @@ CREATE INDEX IF NOT EXISTS idx_audit_at ON audit_log(at);
 CREATE INDEX IF NOT EXISTS idx_audit_action ON audit_log(action);
 CREATE INDEX IF NOT EXISTS idx_audit_actor ON audit_log(actor_id);
 CREATE INDEX IF NOT EXISTS idx_audit_subject ON audit_log(subject_user_id);
+-- Module H: hàng đợi gửi thông báo ra ngoài (Telegram, webhook). Thất bại thì thử lại, tối đa 3 lần.
+CREATE TABLE IF NOT EXISTS notification_deliveries (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  channel TEXT NOT NULL,
+  type TEXT NOT NULL,
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','sending','sent','failed')),
+  attempts INTEGER NOT NULL DEFAULT 0,
+  next_attempt_at TEXT NOT NULL,
+  last_error TEXT,
+  created_at TEXT NOT NULL,
+  sent_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_deliveries_status ON notification_deliveries(status, next_attempt_at);
+-- Module H: nhắc việc đã gửi (mỗi loại nhắc chỉ gửi một lần cho một ca)
+CREATE TABLE IF NOT EXISTS notify_reminders (
+  kind TEXT NOT NULL,
+  ref_id INTEGER NOT NULL,
+  sent_at TEXT NOT NULL,
+  PRIMARY KEY (kind, ref_id)
+);
 `;
 
 const DEFAULT_SHIFTS = [

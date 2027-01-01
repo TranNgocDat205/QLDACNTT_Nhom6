@@ -1,17 +1,20 @@
 {
   "name": "attendance-backend",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "type": "commonjs",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",
     "dev": "node --env-file-if-exists=.env src/server.js",
+    "staging": "node --env-file=.env.staging src/server.js",
     "seed": "node --env-file-if-exists=.env src/scripts/seed.js",
+    "seed:staging": "node --env-file=.env.staging src/scripts/seed-staging.js",
     "reset-password": "node --env-file-if-exists=.env src/scripts/reset-password.js",
     "test": "node --test \"test/*.test.js\"",
     "kiosk-account": "node --env-file-if-exists=.env src/scripts/kiosk-account.js",
-    "kiosk-key": "node --env-file-if-exists=.env src/scripts/kiosk-key.js"
+    "kiosk-key": "node --env-file-if-exists=.env src/scripts/kiosk-key.js",
+    "smoke": "node --env-file-if-exists=.env.staging src/scripts/smoke.js"
   },
   "engines": {
     "node": ">=18"

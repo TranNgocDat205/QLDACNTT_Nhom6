@@ -12,7 +12,7 @@ module.exports = function registerMonitoringRoutes(app, ctx) {
   // App gọi khi người dùng xác nhận đăng xuất, rồi mới xóa phiên ở máy. Token không bị thu hồi ở server.
   app.post('/api/auth/logout', authenticate, (req, res) => res.json(recordLogout(req.user)));
 
-  // ── Thông báo của chính người đang đăng nhập (hiện chỉ quản lý nhận thông báo) ──
+  // ── Thông báo của chính người đang đăng nhập (quản lý và nhân viên; nội dung do module F và H tạo) ──
   app.get('/api/notifications', asEmployee, (req, res) => {
     const limit = Math.min(Math.max(Number.parseInt(req.query.limit, 10) || 50, 1), 200);
     const rows = db

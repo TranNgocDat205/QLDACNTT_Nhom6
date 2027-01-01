@@ -38,7 +38,7 @@ Mọi API trả JSON. Lỗi có dạng `{ "error": "...", "code": "..." }`. Tr�
 | monitoring | `GET /api/auth/logout-check` | đã đăng nhập | Trước khi đăng xuất: `warn` = true nếu nhân viên đang trong giờ làm, kèm `message` hiện cho nhân viên |
 | monitoring | `POST /api/auth/logout` | đã đăng nhập | Ghi lần đăng xuất; nếu nhân viên đang trong giờ làm thì gửi thông báo (tên, mã, giờ, ngày đăng xuất, ca) cho mọi quản lý. Tối đa một thông báo mỗi 5 phút cho mỗi nhân viên |
 | monitoring | `GET /api/notifications?limit` | NV | Thông báo của người đang đăng nhập, mới nhất trước, kèm `unread` |
-| monitoring | `GET /api/notifications/unread-count` | NV | Số thông báo chưa đọc (app quản lý hỏi mỗi 30 giây) |
+| monitoring | `GET /api/notifications/unread-count` | NV | Số thông báo chưa đọc (app hỏi mỗi 30 giây, cả quản lý và nhân viên) |
 | monitoring | `POST /api/notifications/:id/read` | NV | Đánh dấu một thông báo đã đọc |
 | monitoring | `POST /api/notifications/read-all` | NV | Đánh dấu tất cả đã đọc |
 | monitoring | `GET /api/logout-events?from&to&user_id` | QL | Lịch sử đăng xuất của nhân viên (`during_work`, `reason`, ca) |
@@ -46,8 +46,26 @@ Mọi API trả JSON. Lỗi có dạng `{ "error": "...", "code": "..." }`. Tr�
 | reports | `GET /api/reports/daily?from&to&user_id` | NV | Các chỉ số trên theo từng ngày trong kỳ |
 | reports | `GET /api/audit-log?from&to&category&action&success&user_id&q&before_id&limit` | QL | Tra cứu nhật ký thao tác, mới nhất trước. `user_id`: người thao tác hoặc người bị tác động; `q`: tìm trong mã, tên, đối tượng, chi tiết; phân trang bằng `next_before_id` |
 | reports | `GET /api/audit-log/actions` | QL | Danh sách nhóm và mã thao tác kèm tên tiếng Việt (cho bộ lọc) |
+| notify | `GET /api/health` | công khai | Máy chủ còn sống và đọc được CSDL: `ok`, `env`, `version`, `time`, `today`, `local_time`, `uptime_s`; 503 nếu CSDL lỗi. Không chứa thông tin nhạy cảm. Dùng cho staging, lệnh smoke và giám sát |
+| notify | `GET /api/notify/status` | QL | Kênh nào đang bật (`telegram`, `webhook`), loại webhook (`webhook_kind`: `discord`, `slack`, `googlechat`, `generic`), số tin đã gửi, đang chờ, lỗi; 5 lỗi gần nhất (đã che token); cấu hình nhắc việc; `jobs_running` |
+| notify | `POST /api/notify/test` | QL | Gửi một tin thử ra mọi kênh đã cấu hình và chờ kết quả từng kênh; `NOT_CONFIGURED` (400) nếu chưa có kênh nào. Ghi nhật ký `notify.test` |
 
 Trang kiosk `GET /kiosk/` là tệp tĩnh (HTML, JS, CSS), không cần đăng nhập và không chứa bí mật; khóa máy chỉ nằm trong trình duyệt của máy kiosk.
+
+Loại thông báo (`type`) trong `GET /api/notifications` (module F và H):
+
+| `type` | Người nhận | Khi nào | Gửi ra Telegram/webhook |
+|--------|-----------|---------|------------------------|
+| `logout_during_work` | quản lý | nhân viên đăng xuất trong giờ làm | có |
+| `no_checkin` | quản lý | có ca hôm nay, quá giờ vào ca `NOTIFY_NO_CHECKIN_MINUTES` phút (mặc định 30) vẫn chưa chấm công vào | có |
+| `forgot_checkout` | quản lý | đã vào ca, đến hạn chấm công ra (hết ca + 120 phút) vẫn chưa ra | có |
+| `checkout_reminder` | nhân viên | hết ca `NOTIFY_CHECKOUT_REMINDER_MINUTES` phút (mặc định 15) mà chưa chấm công ra | không |
+| `schedule_added`, `schedule_removed` | nhân viên | quản lý xếp lịch mới hoặc xóa lịch của mình | không |
+| `attendance_edited` | nhân viên | quản lý sửa hoặc bổ sung chấm công của mình (kèm lý do) | không |
+| `salary_edited` | nhân viên | quản lý sửa lương một ngày của mình | không |
+| `test` | quản lý | quản lý bấm *Gửi tin thử* | có |
+
+App cũ gặp loại lạ thì hiện chuông mặc định, không lỗi.
 
 Giới hạn khoảng ngày của `from`/`to`: tối đa 93 ngày; mặc định là tháng hiện tại.
 
